@@ -4,12 +4,16 @@ import torch.optim as optim
 import gzip
 import pickle
 import numpy as np
-from textRecModels.torchModels.digitModel import MNISTNet
+from digitModel import MNISTNet
 from sklearn.metrics import confusion_matrix
+
+from pathlib import Path
+parentPath = Path(__file__).resolve().parent.parent
+filePath = Path(__file__).resolve().parent
 
 
 def load_mnist():
-    with gzip.open('mnist.pkl.gz', 'rb') as f:
+    with gzip.open(parentPath / 'data' / 'mnist.pkl.gz', 'rb') as f:
         train_set, valid_set, test_set = pickle.load(f, encoding='latin1')
     return train_set, valid_set, test_set
 
@@ -109,7 +113,7 @@ def evaluate(model, X, y, device):
         acc = (preds == y_t).float().mean().item()
     return acc
 
-def confusion_matrix(model, X_test, y_test, device):
+def matrix(model, X_test, y_test, device):
     model.eval()
     X_t = torch.as_tensor(X_test, dtype=torch.float32, device=device)
     y_t = torch.as_tensor(y_test, dtype=torch.long, device=device)
@@ -152,10 +156,12 @@ if __name__ == "__main__":
     print(f"Final Valid Accuracy: {valid_accuracy:.4f}")
     print(f"Final Test Accuracy: {test_accuracy:.4f}")
 
-    cm = confusion_matrix(model, X_test, y_test, device)
+    cm = matrix(model, X_test, y_test, device)
     print(cm)
-    print("Errors for 7:", cm[7])
 
+    with open(filePath / 'oldMLP' / "trainingLog.txt", "w") as f:
+        print(f"learning_rate: {learning_rate:.4f}, epochs: {epochs:.0f}", file=f)
+        print(f"Train_accuracy: {train_accuracy:.4f}, Valid_accuracy: {valid_accuracy:.4f}, Test_accuracy: {test_accuracy:.4f}", file=f)
     # Save PyTorch weights
-    torch.save(model.state_dict(), "digit_model_pytorch.pth")
+    torch.save(model.state_dict(), filePath / 'oldMLP' / "model.pth")
     print("Saved model to digit_model_pytorch.pth")

@@ -18,5 +18,13 @@ fails to install this version.
 Must separately run: 
 
 ```pwsh
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu126
+pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cu132
+```
+
+# Running code
+
+Most code paths are setup so they can be run from any starting directory. Just enter a python 3.12 venv, install requirements, and run:
+
+```pwsh
+python <filepath>
 ```

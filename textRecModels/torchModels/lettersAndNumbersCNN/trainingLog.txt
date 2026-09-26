@@ -1,0 +1,4 @@
+
+Final Train Accuracy: 0.9266
+Final Valid Accuracy: 0.9084
+Final Test Accuracy: 0.9027

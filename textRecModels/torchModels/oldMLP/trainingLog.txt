@@ -1,0 +1,2 @@
+learning_rate: 0.5000, epochs: 1000
+Train_accuracy: 0.9889, Valid_accuracy: 0.9748, Test_accuracy: 0.9739

@@ -10,9 +10,13 @@ import torch.optim as optim
 from torch.utils.data import DataLoader, TensorDataset
 from sklearn.metrics import confusion_matrix
 
-from textRecModels.torchModels.digitModel import UpgradedCNNNet
+from digitModel import UpgradedCNNNet
 
 torch.backends.cudnn.benchmark = True
+
+from pathlib import Path
+dataPath = Path(__file__).resolve().parent.parent / 'data'
+trainingPath = Path(__file__).resolve().parent  / 'lettersAndNumbersCNN'
 
 
 def add_weight_noise(model, std=1e-3):
@@ -22,7 +26,7 @@ def add_weight_noise(model, std=1e-3):
                 p.add_(torch.randn_like(p) * std)
 
 def load_cached_emnist_tensors(
-    tensor_path="emnist_byclass_tensors.pt",
+    tensor_path= dataPath / "emnist_byclass_tensors.pt",
     batch_size=512,
     subset_size=None,
     valid_size = None,
@@ -231,7 +235,7 @@ if __name__ == "__main__":
 
     # Load cached EMNIST tensors and split into loaders
     train_loader, valid_loader, test_loader = load_cached_emnist_tensors(
-        tensor_path="emnist_byclass_tensors.pt",
+        tensor_path= dataPath / "emnist_byclass_tensors.pt",
         batch_size=2048,
         subset_size=200000,
         valid_size=20000,
@@ -251,7 +255,10 @@ if __name__ == "__main__":
     train_accuracy = evaluate(model, train_loader, device)
     valid_accuracy = evaluate(model, valid_loader, device)
     test_accuracy = evaluate(model, test_loader, device)
-    with open("trainingLog.txt", "w") as f:
+    with open(trainingPath / "trainingLog.txt", "w") as f:
+        print(f"Learning Rate: {learning_rate}", file = f)
+        print(f"Epochs: {epochs}", file = f)
+
         print(f"\nFinal Train Accuracy: {train_accuracy:.4f}", file = f)
         print(f"Final Valid Accuracy: {valid_accuracy:.4f}", file = f)
         print(f"Final Test Accuracy: {test_accuracy:.4f}", file = f)
@@ -260,7 +267,7 @@ if __name__ == "__main__":
 
     labels = list("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabdefghnqrt")
     df = pd.DataFrame(cm, index=labels, columns=labels)
-    df.to_csv("confusion_matrix_labeled.csv")
+    df.to_csv(trainingPath / "confusion_matrix_labeled.csv")
 
-    torch.save(model.state_dict(), "digit+letter_model_pytorch.pth")
+    torch.save(model.state_dict(), trainingPath / "digit+letter_model_pytorch.pth")
     print("Saved model to digit+letter_model_pytorch.pth")

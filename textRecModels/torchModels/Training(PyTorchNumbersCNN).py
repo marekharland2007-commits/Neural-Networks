@@ -1,3 +1,4 @@
+from turtle import pd
 from xml.parsers.expat import model
 
 import torch
@@ -7,18 +8,21 @@ from torch.utils.data import TensorDataset, DataLoader
 import gzip
 import pickle
 import numpy as np
-from textRecModels.torchModels.digitModel import CNNNet
+import pandas as pd
+from digitModel import CNNNet
 from sklearn.metrics import confusion_matrix
 
+from pathlib import Path
+parentPath = Path(__file__).resolve().parent.parent
+filePath = Path(__file__).resolve().parent
+
 def load_mnist():
-    with gzip.open('mnist.pkl.gz', 'rb') as f:
+    with gzip.open(parentPath / 'data' / 'mnist.pkl.gz', 'rb') as f:
         train_set, valid_set, test_set = pickle.load(f, encoding='latin1')
     return train_set, valid_set, test_set
 
 def train(model, X_train, y_train, X_valid, y_valid, initial_learning_rate, epochs, device):
-    """
-    Train the model with your learning rate decay schedule and best-weight reload.
-    """
+
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
 
@@ -148,8 +152,14 @@ if __name__ == "__main__":
     print(f"Final Test Accuracy: {test_accuracy:.4f}")
 
     cm = compute_confusion_matrix(model, X_test, y_test, device)
-    print(cm)
+    labels = list("0123456789")
+    df = pd.DataFrame(cm, index=labels, columns=labels)
+    df.to_csv(filePath / 'numbersCNN' / "confusion_matrix_labeled.csv")
+
+    with open(filePath / 'numbersCNN' / "trainingLog.txt", "w") as f:
+        print(f"learning_rate: {learning_rate:.4f}, epochs: {epochs:.0f}", file=f)
+        print(f"Train_accuracy: {train_accuracy:.4f}, Valid_accuracy: {valid_accuracy:.4f}, Test_accuracy: {test_accuracy:.4f}", file=f)
 
     # Save PyTorch weights
-    torch.save(model.state_dict(), "digit_model_pytorch.pth")
+    torch.save(model.state_dict(), filePath / 'numbersCNN' / "digit_model_pytorch.pth")
     print("Saved model to digit_model_pytorch.pth")

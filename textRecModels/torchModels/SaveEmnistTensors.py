@@ -1,7 +1,12 @@
+# Saves time during training by converting EMNIST datasets to tensors and saving them to disk. Has the downside of preventing data augmentation during training.
+
 import os
 import numpy as np
 import torch
 from torchvision import datasets, transforms
+
+from pathlib import Path
+dataPath = Path(__file__).resolve().parent.parent / 'data'
 
 
 class FixEMNISTOrientation:
@@ -18,7 +23,7 @@ base_transform = transforms.Compose([
     transforms.Normalize((0.5,), (0.5,))
 ])
 
-# Random affine to be applied ONLY to training tensors (offline once)
+# Random affine to be applied to training tensors (offline once)
 random_affine = transforms.RandomAffine(
     degrees=10,
     translate=(0.1, 0.1),
@@ -40,8 +45,8 @@ def dataset_to_tensors(dataset, name):
 
 
 def main(
-    data_dir="data",
-    out_path="emnist_byclass_tensors.pt",
+    data_dir=dataPath,
+    out_path=dataPath / "emnist_byclass_tensors.pt",
     valid_ratio=0.1,
     subset_size=None,
     seed=42,

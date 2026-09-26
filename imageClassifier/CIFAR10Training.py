@@ -17,6 +17,10 @@ import pandas as pd
 
 from Models import ResNet18
 
+from pathlib import Path
+dataPath = Path(__file__).resolve().parent / 'data'
+trainingPath = Path(__file__).resolve().parent  / 'CIFAR-10'
+
 def add_weight_noise(model, std=1e-3):
     with torch.no_grad():
         for p in model.parameters():
@@ -29,7 +33,7 @@ def load_data(
     valid_size=None,
     test_size=None
     ):
-    download = False
+    download = True
 
     train_transform = transforms.Compose([
         transforms.RandomCrop(32, padding=4),
@@ -45,15 +49,15 @@ def load_data(
 
     # Load training set
     trainset = torchvision.datasets.CIFAR10(
-        root='./data', 
-        train=True, 
-        download=download, 
+        root=dataPath,
+        train=True,
+        download=download,
         transform=train_transform
     )
 
     # Load test set
     fulltestset = torchvision.datasets.CIFAR10(
-        root='./data', 
+        root=dataPath, 
         train=False, 
         download=download, 
         transform=basic_transform
@@ -217,7 +221,7 @@ if __name__ == "__main__":
     valid_accuracy = evaluate(model, valid_loader, device)
     test_accuracy = evaluate(model, test_loader, device)
 
-    with open("trainingLog.txt", "w") as f:
+    with open(trainingPath / "trainingLog.txt", "w") as f:
         print(f"Epochs: {epochs}", file = f)
         print(f"Warmup Epochs: {warmup_epochs}", file = f)
         print(f"Batch size: {batch_size}", file = f)
@@ -240,7 +244,7 @@ if __name__ == "__main__":
 
     labels = ['airplane', 'automobile', 'bird', 'cat', 'deer', 'dog', 'frog', 'horse', 'ship', 'truck']
     df = pd.DataFrame(cm, index=labels, columns=labels)
-    df.to_csv("CIFAR10_confusion_matrix.csv")
+    df.to_csv(trainingPath / "CIFAR10_confusion_matrix.csv")
 
-    torch.save(model.state_dict(), "CIFAR10Model.pth")
+    torch.save(model.state_dict(), trainingPath / "CIFAR10Model.pth")
     print("Saved model to CIFAR10Model.pth")
