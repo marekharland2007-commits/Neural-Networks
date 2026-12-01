@@ -8,7 +8,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader, TensorDataset
-from sklearn.metrics import confusion_matrix
+# from sklearn.metrics import confusion_matrix
 
 from digitModel import UpgradedCNNNet
 
@@ -210,23 +210,23 @@ def evaluate(model, data_loader, device):
     return correct / total
 
 
-def compute_confusion_matrix(model, data_loader, device):
-    model.eval()
-    all_preds = []
-    all_labels = []
+# def compute_confusion_matrix(model, data_loader, device):
+#     model.eval()
+#     all_preds = []
+#     all_labels = []
 
-    with torch.no_grad():
-        for batch_X, batch_y in data_loader:
-            batch_X = batch_X.to(device, non_blocking=True)
-            batch_y = batch_y.to(device, non_blocking=True)
+#     with torch.no_grad():
+#         for batch_X, batch_y in data_loader:
+#             batch_X = batch_X.to(device, non_blocking=True)
+#             batch_y = batch_y.to(device, non_blocking=True)
 
-            outputs = model(batch_X)
-            _, predicted = torch.max(outputs, 1)
-            all_preds.extend(predicted.cpu().numpy())
-            all_labels.extend(batch_y.cpu().numpy())
+#             outputs = model(batch_X)
+#             _, predicted = torch.max(outputs, 1)
+#             all_preds.extend(predicted.cpu().numpy())
+#             all_labels.extend(batch_y.cpu().numpy())
 
-    cm = confusion_matrix(all_labels, all_preds)
-    return cm
+#     cm = confusion_matrix(all_labels, all_preds)
+#     return cm
 
 
 if __name__ == "__main__":
@@ -263,7 +263,7 @@ if __name__ == "__main__":
         print(f"Final Valid Accuracy: {valid_accuracy:.4f}", file = f)
         print(f"Final Test Accuracy: {test_accuracy:.4f}", file = f)
 
-    cm = compute_confusion_matrix(model, test_loader, device)
+    # cm = compute_confusion_matrix(model, test_loader, device)
 
     labels = list("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabdefghnqrt")
     df = pd.DataFrame(cm, index=labels, columns=labels)

@@ -1,9 +1,9 @@
-import tkinter as tk
+import tk as tk
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 import torch
-from textRecModels.torchModels.digitModel import CNNNet
+from ..torchModels.digitModel import CNNNet
 
 BASE_DIR = Path(__file__).resolve().parent
 CANVAS_SIZE = 280

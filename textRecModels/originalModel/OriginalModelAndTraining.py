@@ -12,7 +12,7 @@ def sigmoid(x):
     return 1 / (1 + np.exp(-x))
 
 def sigmoid_derivative(z):
-    """Derivative of sigmoid: σ(z) * (1 - σ(z))"""
+    """Derivative of sigmoid: sig(z) * (1 - sig(z))"""
     s = sigmoid(z)
     return s * (1 - s)
 
@@ -20,7 +20,7 @@ def relu(x):
     return np.maximum(0, x)
 
 def relu_derivative(z):
-    "Derivative of ReLU, returns 1 for z > 0 and 0 otherwise"
+    """Derivative of ReLU, returns 1 for z > 0 and 0 otherwise"""
     return (z > 0).astype(float)
 
 def softmax(z):
@@ -32,7 +32,7 @@ def load_mnist():
     dataPath = currentDir / "data" / "mnist.pkl.gz"
 
     if not dataPath.exists():
-        url = "https://github.com/mnielsen/neural-networks-and-deep-learning/raw/master/data/mnist.pkl.gz"
+        url = "https://raw.githubusercontent.com/mnielsen/neural-networks-and-deep-learning/master/data/mnist.pkl.gz"
         urllib.request.urlretrieve(url, dataPath)
         print("Successfully downloaded mnist.pkl.gz")
 
