@@ -25,6 +25,10 @@ import numpy as np
 
 from Models import ResNet18
 
+from pathlib import Path
+dataPath = Path(__file__).resolve().parent / 'data'
+trainingPath = Path(__file__).resolve().parent  / 'CIFAR-100'
+
 def add_weight_noise(model, std=1e-3):
     with torch.no_grad():
         for p in model.parameters():
@@ -55,17 +59,17 @@ def load_data(
 
     # Load training set
     trainset = torchvision.datasets.CIFAR100(
-        root='./data', 
-        train=True, 
-        download=download, 
+        root=dataPath,
+        train=True,
+        download=download,
         transform=train_transform
     )
 
     # Load test set
     fulltestset = torchvision.datasets.CIFAR100(
-        root='./data', 
-        train=False, 
-        download=download, 
+        root=dataPath,
+        train=False,
+        download=download,
         transform=basic_transform
     )
 
@@ -247,7 +251,7 @@ if __name__ == "__main__":
     valid_accuracy = evaluate(model, valid_loader, device)
     test_accuracy = evaluate(model, test_loader, device)
 
-    with open("trainingLog.txt", "w") as f:
+    with open(trainingPath / "trainingLog.txt", "w") as f:
         print(f"Epochs: {epochs}", file = f)
         print(f"Warmup Epochs: {warmup_epochs}", file = f)
         print(f"Batch size: {batch_size}", file = f)
@@ -268,5 +272,5 @@ if __name__ == "__main__":
     print(f"Final Test Accuracy: {test_accuracy:.4f}")
 
 
-    torch.save(model.state_dict(), "CIFAR100Model.pth")
+    torch.save(model.state_dict(), trainingPath / "CIFAR100Model.pth")
     print("Saved model to CIFAR100Model.pth")
