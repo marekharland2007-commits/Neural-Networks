@@ -5,10 +5,10 @@ import torch.nn.functional as F
 
 from Training import compute_perplexity, generate
 
-with open('miniGPT/Data/frankenstein.txt', "r", encoding="utf-8") as f:
+with open('miniGPT/data/frankenstein_cleaned.txt', "r", encoding="utf-8") as f:
     text = f.read()
 
-block_size = 8
+block_size = 128
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 tokenizer = SimpleTokenizer(text)
 tokens = tokenizer.encode(text)

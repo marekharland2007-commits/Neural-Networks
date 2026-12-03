@@ -5,15 +5,21 @@ from Model import SimpleTokenizer, GPTDataset, GPT
 import torch.nn.functional as F
 
 
-with open('miniGPT/Data/frankenstein.txt', "r", encoding="utf-8") as f:
+with open('miniGPT/data/frankenstein_cleaned.txt', "r", encoding="utf-8") as f:
     text = f.read()
 
-block_size = 8
+block_size = 256
+batch_size = 512
+
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 tokenizer = SimpleTokenizer(text)
 tokens = tokenizer.encode(text)
 dataset = GPTDataset(tokens, block_size)
 model = GPT(len(tokenizer.vocab)).to(device)
+loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+loss_fn = torch.nn.CrossEntropyLoss()
+
+
 
 def compute_perplexity(model, data_loader, device):
     model.eval()
@@ -29,12 +35,8 @@ def compute_perplexity(model, data_loader, device):
     return math.exp(total_loss / total_tokens)
 
 def train():
-    batch_size = 64
-    epochs = 10
-
-    loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+    epochs = 50
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
-    loss_fn = torch.nn.CrossEntropyLoss()
     
     for epoch in range(epochs):
         for x, y in loader:
@@ -73,3 +75,9 @@ if __name__ == "__main__":
     print(f"Generating text starting with: '{start_text}'")
     generated_text = generate(model, start_text, tokenizer)
     print(generated_text)
+
+    with open("miniGPT/model/trainingLog.txt", "a") as f:
+        f.write(f"Final Perplexity: {compute_perplexity(model, loader, device):.4f}\n")
+
+        f.write(f"Start text: {start_text}\n")
+        f.write(f"Generated text: {generated_text}\n")
