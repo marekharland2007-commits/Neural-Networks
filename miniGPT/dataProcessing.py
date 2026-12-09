@@ -1,9 +1,17 @@
-import re
-from pathlib import Path
+from datasets import load_dataset
+from Model import BetterTokenizer
 
-with open('miniGPT/data/frankenstein.txt', "r", encoding="utf-8") as f:
-    text = f.read()
+# Load dataset
+dataset = load_dataset("HuggingFaceTB/smol-smoltalk", split="train")
 
-text = re.sub(r"\s+", " ", text).strip()
+# Check available columns
+print(dataset.column_names)
 
-Path("miniGPT/data/frankenstein_cleaned.txt").write_text(text, encoding="utf-8")
+# Extract text column (adjust to your actual column name)
+text_column = dataset['messages']  # or dataset['conversation'] etc.
+
+# Combine all text
+text = ' '.join([str(x) for x in text_column])
+
+# Tokenize
+tokenizer = BetterTokenizer(text, max_vocab_size=10000)

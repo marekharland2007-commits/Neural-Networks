@@ -13,7 +13,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 tokenizer = SimpleTokenizer(text)
 tokens = tokenizer.encode(text)
 dataset = GPTDataset(tokens, block_size)
-model = GPT(len(tokenizer.vocab)).to(device)
+model = GPT(len(tokenizer.vocab), block_size=block_size).to(device)
 model.load_state_dict(torch.load("miniGPT/model/gpt_monster.pth", map_location=device))
 
 blocks = 100

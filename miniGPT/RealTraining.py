@@ -1,21 +1,34 @@
 import math
+
 import torch
-from torch.utils.data import DataLoader
-from Model import SimpleTokenizer, GPTDataset, GPT
 import torch.nn.functional as F
+from Model import GPT, GPTDataset, BetterTokenizer
+from torch.utils.data import DataLoader
 
+from datasets import load_dataset
 
-with open('miniGPT/data/frankenstein_cleaned.txt', "r", encoding="utf-8") as f:
-    text = f.read()
-
-block_size = 256
-batch_size = 512
+block_size = 128
+batch_size = 64  # Reduced for stability
+max_vocab_size = 10000
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-tokenizer = SimpleTokenizer(text)
-tokens = tokenizer.encode(text)
-dataset = GPTDataset(tokens, block_size)
-model = GPT(len(tokenizer.vocab)).to(device)
+
+# Load dataset
+dataset = load_dataset("HuggingFaceTB/smol-smoltalk", split="train")
+
+# Check available columns
+print(dataset.column_names)
+
+# Extract text column (adjust to your actual column name)
+text_column = dataset['text']  # or dataset['conversation'] etc.
+
+# Combine all text
+text = ' '.join([str(x) for x in text_column])
+
+# Tokenize
+tokenizer = BetterTokenizer(text, max_vocab_size=10000)
+
+model = GPT(len(tokenizer.vocab), block_size=block_size).to(device)
 loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
 loss_fn = torch.nn.CrossEntropyLoss()
 
@@ -37,7 +50,7 @@ def compute_perplexity(model, data_loader, device):
 def train():
     epochs = 50
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
-    
+
     for epoch in range(epochs):
         for x, y in loader:
             x, y = x.to(device), y.to(device)
