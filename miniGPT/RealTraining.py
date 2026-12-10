@@ -2,32 +2,51 @@ import math
 
 import torch
 import torch.nn.functional as F
-from Model import GPT, GPTDataset, BetterTokenizer
-from torch.utils.data import DataLoader
+from Model import GPT, GPTDataset
+from torch.utils.data import DataLoader, Dataset
 
 from datasets import load_dataset
+from transformers import AutoTokenizer
 
-block_size = 128
+block_size = 256
 batch_size = 64  # Reduced for stability
 max_vocab_size = 10000
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
 # Load dataset
-dataset = load_dataset("HuggingFaceTB/smol-smoltalk", split="train")
+hf_dataset = load_dataset("HuggingFaceTB/smol-smoltalk", split="train")
 
-# Check available columns
-print(dataset.column_names)
+# Load tokenizer ONCE
+tokenizer = AutoTokenizer.from_pretrained("t5-small")
 
-# Extract text column (adjust to your actual column name)
-text_column = dataset['text']  # or dataset['conversation'] etc.
+# Convert HF dataset to PyTorch Dataset
+class HFToPyTorchDataset(Dataset):
+    def __init__(self, hf_dataset, tokenizer, block_size):
+        self.hf_dataset = hf_dataset
+        self.tokenizer = tokenizer
+        self.block_size = block_size
 
-# Combine all text
-text = ' '.join([str(x) for x in text_column])
+    def __len__(self):
+        return len(self.hf_dataset)
 
-# Tokenize
-tokenizer = BetterTokenizer(text, max_vocab_size=10000)
+    def __getitem__(self, idx):
+        item = self.hf_dataset[idx]
+        text = str(item['messages'])
+        tokens = self.tokenizer.encode(text)
 
+        # Pad to block_size instead of just truncating
+        if len(tokens) < self.block_size:
+            tokens = tokens + [0] * (self.block_size - len(tokens))  # Pad with 0 (pad token)
+        else:
+            tokens = tokens[:self.block_size]
+
+        x = tokens[:self.block_size]
+        y = tokens[1:self.block_size+1]
+
+        return torch.tensor(x, dtype=torch.long), torch.tensor(y, dtype=torch.long)
+
+# Create dataset and loader
+dataset = HFToPyTorchDataset(hf_dataset, tokenizer, block_size=block_size)
 model = GPT(len(tokenizer.vocab), block_size=block_size).to(device)
 loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
 loss_fn = torch.nn.CrossEntropyLoss()
